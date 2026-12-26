@@ -1,0 +1,82 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private player profile with customizable avatar and lifetime trivia statistics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "nickname": { "type": "string", "description": "Display nickname shown in trivia rooms (1-24 chars)." },
+        "avatarId": { "type": "string", "description": "Selected character avatar identifier." },
+        "avatarColorId": { "type": "string", "description": "Selected vibrant avatar background color identifier." },
+        "avatarAccessory": { "type": "string", "description": "Selected avatar accessory identifier." },
+        "totalScore": { "type": "integer", "description": "Cumulative trivia points earned." },
+        "gamesPlayed": { "type": "integer", "description": "Total completed multiplayer games." },
+        "wins": { "type": "integer", "description": "Total first-place finishes." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "nickname", "avatarId", "avatarColorId", "avatarAccessory", "totalScore", "gamesPlayed", "wins", "createdAt", "updatedAt"]
+    },
+    "TriviaRoom": {
+      "title": "TriviaRoom",
+      "description": "Shared live multiplayer trivia room state synchronized across phones.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string", "description": "Unique room code matching document ID (4-8 uppercase alphanumeric)." },
+        "roomName": { "type": "string", "description": "Friendly room title (1-40 chars)." },
+        "hostId": { "type": "string", "description": "Firebase Auth UID of the room host." },
+        "status": { "type": "string", "enum": ["WAITING", "PLAYING", "REVEAL", "FINISHED"], "description": "Current room lifecycle state." },
+        "category": { "type": "string", "enum": ["MIX", "MUSICA", "CULTURA", "CINE", "COMICS"], "description": "Selected trivia category." },
+        "questionIds": { "type": "array", "description": "Ordered list of up to 20 question IDs for the match." },
+        "currentIndex": { "type": "integer", "description": "Current question index (0-19)." },
+        "questionDurationSec": { "type": "integer", "description": "Seconds allowed per question (10-30)." },
+        "roundStartedAt": { "type": "string", "format": "date-time", "description": "Optional server timestamp when current round started." },
+        "playerCount": { "type": "integer", "description": "Number of connected players (matches memberUids size, 1-20)." },
+        "memberUids": { "type": "array", "description": "Bounded list of connected player UIDs (max 20)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["roomCode", "roomName", "hostId", "status", "category", "questionIds", "currentIndex", "questionDurationSec", "playerCount", "memberUids", "createdAt", "updatedAt"]
+    },
+    "RoomPlayer": {
+      "title": "RoomPlayer",
+      "description": "Public in-room player avatar, live score, answer selection, and reaction state.",
+      "type": "object",
+      "properties": {
+        "playerId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "roomCode": { "type": "string", "description": "Parent room code." },
+        "nickname": { "type": "string", "description": "Player nickname in room (1-24 chars)." },
+        "avatarId": { "type": "string", "description": "Player character avatar identifier." },
+        "avatarColorId": { "type": "string", "description": "Player avatar color identifier." },
+        "avatarAccessory": { "type": "string", "description": "Player avatar accessory identifier." },
+        "score": { "type": "integer", "description": "Current match score (0-100000)." },
+        "streak": { "type": "integer", "description": "Current correct answer streak (0-30)." },
+        "correctCount": { "type": "integer", "description": "Number of correct answers in this match (0-30)." },
+        "lastAnswerIndex": { "type": "integer", "description": "Most recent answer option index (-1 if none, 0-3)." },
+        "lastAnsweredRound": { "type": "integer", "description": "Most recent round answered (-1 if none, 0-20)." },
+        "lastPointsEarned": { "type": "integer", "description": "Points earned in the latest round (0-2000)." },
+        "reactionEmoji": { "type": "string", "description": "Optional live reaction emoji." },
+        "hostFlag": { "type": "boolean", "description": "True if this player created the room." },
+        "readyFlag": { "type": "boolean", "description": "True if the player marked themselves ready in lobby." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["playerId", "roomCode", "nickname", "avatarId", "avatarColorId", "avatarAccessory", "score", "streak", "correctCount", "lastAnswerIndex", "lastAnsweredRound", "lastPointsEarned", "reactionEmoji", "hostFlag", "readyFlag", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private profile and avatar customization per authenticated user."
+    },
+    "/rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/TriviaRoom" },
+      "description": "Live multiplayer trivia room document synchronized across phones."
+    },
+    "/rooms/{roomCode}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/RoomPlayer" },
+      "description": "Per-player live avatar, score, reaction, and answer state inside a room."
+    }
+  }
+}

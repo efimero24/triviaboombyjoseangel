@@ -1,0 +1,6 @@
+{
+  "name": "TriviaBoom",
+  "description": "Juego colorido de trivias multijugador en sala en vivo sobre música, cultura general, cine y dibujos animados clásicos con avatares.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
